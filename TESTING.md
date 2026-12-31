@@ -27,6 +27,10 @@ The native harness also verified the Improved Critical 10.2 hook result
 of 15 from the original 9. All 32 automated tests passed. A connected
 player session and Improved Critical 10.4 remain unverified for v0.3.12.
 
+The two Manual Dice Entry guide images were taken from the local FG 5.1.20
+QA panel. Each image is cropped to the relevant result dice. The pointer
+and automation halo were moved outside the crop before capture.
+
 The v0.3.11 release changes only packaging/build validation and version metadata.
 The live runtime/UI checks and screenshots below were captured with v0.3.10.
 The release extension packages the unchanged MIT license as LICENSE.txt and all

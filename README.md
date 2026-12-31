@@ -51,14 +51,29 @@ An individual player can keep the classic FG workflow while everyone else uses D
 | --- | --- | --- |
 | **Use Damage Workbench (this user)** | **On (default):** use DWB for supported subsequent actions. **Off:** use classic FG actions and dismiss unconfirmed requests; prepared or rolled panels remain available. | Each GM/player controls their own preference. Saved on that computer for this campaign; changes are sent to the GM immediately. An online character owner's preference applies; otherwise the GM's applies. `/dwb on` and `/dwb off` change this same setting during play. |
 | **Confirm hits before damage adjustment** | **Ask GM (default):** GM confirms before the owner's damage panel opens, allowing late modifiers to be resolved. **Automatic:** open without separate GM confirmation; this does not automatically apply damage. | GM-controlled campaign option, saved with the campaign and retained across reloads. |
-
-**Manual Dice Entry** is a GM campaign setting. **None** (default) disables manual changes. **Critical only** allows edits to any die on a critical hit. **All** also allows edits on normal hits. Turn **Auto Apply** off before rolling, then right-click a result die and select **Edit Result**. Enter a whole number within the die's range. Press **Enter** to save or **Esc** to cancel. DWB updates the total, reports the old and new values privately to the GM and roller, and leaves the reroll count unchanged.
-
-**Damage roll hooks (Advanced)** is a GM campaign setting. **Default** uses DWB's usual roll flow. **Compatibility** lets FG's `damage` post-modifier and before-result roll hooks adjust a copy of the dice before DWB shows the results. For example, with Improved Critical 10.2 set to maximize the PC's normal weapon die, a critical longbow roll of `2 + 3 + 4` becomes `8 + 3 + 4`. Rerolls recompute from the retained dice. Apply uses the accepted result.
-
-Compatibility can have unexpected side effects from other extensions. DWB supports changes to die values and fixed damage in this pass. If a hook adds, removes or reorders dice or clauses, DWB may reject the result and show an error. Support for every extension and option combination is not guaranteed. Try it in a test campaign with **Auto Apply** off to inspect the result first.
+| **Manual Dice Entry** | **None (default):** disable edits. **Critical only:** allow edits to all result dice on a critical hit. **All:** also allow edits on normal hits. [How to edit a result die](#edit-a-damage-die-by-hand). | GM-controlled campaign option. |
+| **Damage roll hooks (Advanced)** | **Default:** use DWB's usual roll flow. **Compatibility:** allow selected FG damage hooks to change results before review. [Compatibility example and limits](#damage-roll-hook-compatibility). | GM-controlled campaign option. |
 
 **Auto Apply** is a separate personal panel checkbox: **checked (default)** applies damage when the roll lands; **unchecked** leaves results pending for review, manual rerolls, Undo or x2 before Apply. On a targeted panel, clicking **Roll** saves the choice locally for this campaign only if it differs from the saved value. Merely toggling the box does not save it. The next panel restores that saved choice; the demo leaves results open for practice.
+
+### Edit a damage die by hand
+
+1. Ask the GM to enable **Manual Dice Entry** for the hit. Uncheck **Auto Apply** before clicking **Roll**.
+2. In the results section, right-click the die you want to change and choose **Edit Result**.
+
+   ![The Edit Result menu on a rolled d8](docs/screenshots/manual-entry-menu.png)
+
+3. Type the new value in the box over the die. For a d8, enter a whole number from **1 to 8**. Press **Enter** to save it or **Esc** to cancel.
+
+   ![A value of 5 typed in the box over the d8](docs/screenshots/manual-entry-value.png)
+
+On Enter, DWB updates the pending damage total and reports the old and new values privately to the GM and roller. Manual edits leave the reroll count unchanged. Click **Apply Damage** when you're ready.
+
+### Damage roll hook compatibility
+
+**Compatibility** runs selected FG `damage` hooks before DWB shows the results. For example, when Improved Critical 10.2 maximizes the PC's normal weapon die, a critical longbow roll of `2 + 3 + 4` becomes `8 + 3 + 4`. Rerolls recompute from the retained dice. Apply uses the accepted result.
+
+Other extensions can have unexpected effects in this mode. DWB handles changes to die values and fixed damage. If a hook adds, removes or reorders dice or damage clauses, DWB may reject the result and show an error. Try **Compatibility** in a test campaign with **Auto Apply** off so you can review the result.
 
 ## Open a damage panel
 

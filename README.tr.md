@@ -50,14 +50,29 @@ Her oyuncu yalnız kendi akışı için `/dwb off` ile klasik FG'ye dönebilir; 
 | --- | --- | --- |
 | **Use Damage Workbench (this user)** | **On (varsayılan):** desteklenen sonraki aksiyonlarda DWB kullanılır. **Off:** klasik FG akışı kullanılır, onaylanmamış istekler kaldırılır; hazırlanmış veya atılmış paneller tamamlanabilir. | Her GM/oyuncunun kişisel tercihidir. O bilgisayarda bu kampanya için saklanır; değişiklik anında GM'ye iletilir. Çevrimiçi karakter sahibinin, aksi halde GM'nin tercihi kullanılır. `/dwb on` ve `/dwb off` aynı ayarı değiştirir. |
 | **Confirm hits before damage adjustment** | **Ask GM (varsayılan):** panel açılmadan GM isabeti onaylar; son değiştiriciler çözülebilir. **Automatic:** ayrı GM onayı beklemeden panel açılır; hasarı otomatik uygulamaz. | GM'nin yönettiği kampanya ayarıdır. Kampanyada saklanır ve reload sonrasında korunur. |
-
-**Manual Dice Entry**, GM'in kampanya ayarıdır. **None** (varsayılan) elle düzenlemeyi kapatır. **Critical only** kritik vuruştaki tüm sonuç zarlarını, **All** ise normal vuruşlardaki zarları da düzenlemeye açar. Roll'dan önce **Auto Apply** kutusunu kaldırın. Sonuç zarına sağ tıklayıp **Edit Result** seçin ve zarın aralığında bir tam sayı girin. **Enter** kaydeder, **Esc** iptal eder. DWB toplamı günceller ve eski ile yeni değeri GM'e ve zarı atan kişiye özel olarak bildirir. Reroll sayacı değişmez.
-
-**Damage roll hooks (Advanced)**, GM'in kampanya ayarıdır. **Default**, DWB'nin olağan zar akışını kullanır. **Compatibility** modunda FG'nin `damage` türüne bağlı iki kanca, sonuçlar gösterilmeden önce zarların bir kopyasını işleyebilir. Örneğin Improved Critical 10.2'de PC'nin normal silah zarı maksimuma ayarlıysa, kritik uzun yay hasarı `2 + 3 + 4` yerine `8 + 3 + 4` olur. Reroll sonrası hesap ham sonuçlardan yapılır. Apply, panelde kabul edilen sonucu kullanır.
-
-Compatibility açıldığında diğer eklentiler beklenmedik yan etkiler oluşturabilir. DWB bu aşamada zar değerlerini ve sabit hasarı değiştiren kancaları destekler. Bir kanca zar veya hasar grubu ekler, siler ya da sıralarını değiştirirse DWB sonucu reddedip hata gösterebilir. Her eklenti ve ayar birleşimi için uyumluluk garantisi yoktur. Önce bir test kampanyasında **Auto Apply** kapalıyken deneyip sonucu inceleyin.
+| **Manual Dice Entry** | **None (varsayılan):** elle düzenleme kapalı. **Critical only:** kritik vuruştaki tüm sonuç zarları düzenlenebilir. **All:** normal vuruşlardaki zarlar da düzenlenebilir. [Zar sonucu elle nasıl değiştirilir?](#zar-sonucunu-elle-değiştir) | GM'nin yönettiği kampanya ayarıdır. |
+| **Damage roll hooks (Advanced)** | **Default:** olağan DWB akışı. **Compatibility:** bazı FG hasar kancaları, sonuçlar gösterilmeden önce devreye girer. [Uyumluluk örneği ve sınırları](#hasar-kancalarının-uyumluluğu). | GM'nin yönettiği kampanya ayarıdır. |
 
 **Auto Apply**, paneldeki ayrı kişisel kutudur: **işaretli (varsayılan)** zarlar durduğunda hasarı uygular; **işaretsiz** sonuçları inceleme, manuel reroll, Undo veya x2 için Apply'a kadar bekletir. Hedefli panelde **Roll** basıldığında tercih, kayıtlı değerden farklıysa o bilgisayarda bu kampanya için kaydedilir. Yalnız kutuyu değiştirmek kaydetmez. Sonraki panel kayıtlı tercihi getirir; demo sonuçları denemek için açık bırakır.
+
+### Zar sonucunu elle değiştir
+
+1. GM, **Manual Dice Entry** ayarını vuruşa uygun şekilde açar. **Roll** düğmesine basmadan önce **Auto Apply** kutusunun işaretini kaldır.
+2. Sonuç bölümünde değiştirmek istediğin zara sağ tıkla ve **Edit Result** seç.
+
+   ![Sonuç bölümündeki d8'in Edit Result menüsü](docs/screenshots/manual-entry-menu.png)
+
+3. Zarın üzerinde açılan kutuya yeni değeri yaz. Örneğin d8 için **1–8** arasında bir tam sayı gir. **Enter** kaydeder, **Esc** iptal eder.
+
+   ![d8 üzerindeki kutuya 5 yazılmış](docs/screenshots/manual-entry-value.png)
+
+Enter'a bastığında DWB bekleyen hasarın toplamını günceller. Eski ve yeni değer, GM'e ve zarı atan kişiye özel olarak bildirilir. Reroll sayacı değişmez. Hazırsan **Apply Damage** düğmesine bas.
+
+### Hasar kancalarının uyumluluğu
+
+**Compatibility**, DWB sonuçları göstermeden önce bazı FG `damage` kancalarını çalıştırır. Örneğin Improved Critical 10.2, PC'nin normal silah zarına maksimum değer veriyorsa kritik uzun yay hasarı `2 + 3 + 4` yerine `8 + 3 + 4` olur. Reroll sonrası hesap ham sonuçlardan yapılır. Apply, panelde kabul edilen sonucu kullanır.
+
+Bu modda başka eklentiler beklenmedik etkiler oluşturabilir. DWB zar değerlerini ve sabit hasarı değiştiren kancaları destekler. Bir kanca zarları veya hasar gruplarını ekler, siler ya da yeniden sıralarsa DWB sonucu reddedip hata gösterebilir. Sonucu inceleyebilmek için **Compatibility** modunu önce bir test kampanyasında **Auto Apply** kapalıyken dene.
 
 ## Hasar panelini aç
 
