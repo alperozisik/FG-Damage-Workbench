@@ -8,6 +8,8 @@ As of **2026-11-20**, the free Forge item is approved, **ACTIVE/listed**, and v0
 
 This usage guide covers **v0.3.12**. [Changelog](CHANGELOG.md).
 
+**New in v0.3.12** · [Manual Dice Entry with screenshots](#edit-a-damage-die-by-hand) · [Damage roll hook compatibility](#damage-roll-hook-compatibility)
+
 On load, chat shows **Damage Workbench v0.3.12 loaded.**
 
 ![Damage Workbench v0.3.10 announcement](docs/screenshots/startup-version.png)

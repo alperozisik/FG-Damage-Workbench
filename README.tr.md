@@ -8,6 +8,8 @@
 
 Bu kullanım rehberi **v0.3.12** içindir. [Değişiklik günlüğü](CHANGELOG.md).
 
+**v0.3.12 yenilikleri** · [Ekran görüntüleriyle elle zar girişi](#zar-sonucunu-elle-değiştir) · [Hasar kancalarının uyumluluğu](#hasar-kancalarının-uyumluluğu)
+
 Yüklenince sohbette **Damage Workbench v0.3.12 loaded.** mesajı görünür.
 
 ![Damage Workbench v0.3.10 yüklenme duyurusu](docs/screenshots/startup-version.png)
