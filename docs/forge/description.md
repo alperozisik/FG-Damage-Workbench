@@ -51,7 +51,11 @@ Full usage guides: [English](https://github.com/alperozisik/FG-Damage-Workbench/
 | **Use Damage Workbench (this user)** | **On (default):** use DWB for supported subsequent actions. **Off:** use classic FG actions and dismiss unconfirmed requests; prepared or rolled panels remain available. | Each GM/player controls their own preference. Saved on that computer for this campaign; changes are sent to the GM immediately. An online character owner's preference applies; otherwise the GM's applies. `/dwb on` and `/dwb off` change this same setting during play. |
 | **Confirm hits before damage adjustment** | **Ask GM (default):** GM confirms before the owner's damage panel opens, allowing late modifiers to be resolved. **Automatic:** open without separate GM confirmation; this does not automatically apply damage. | GM-controlled campaign option, saved with the campaign and retained across reloads. |
 
-These are the only two Options entries registered by DWB. **Auto Apply** is a separate personal panel checkbox: **checked (default)** applies damage when the roll lands; **unchecked** leaves results pending for review, manual rerolls, Undo or x2 before Apply. On a targeted panel, clicking **Roll** saves the choice locally for this campaign only if it differs from the saved value. Merely toggling the box does not save it. The next panel restores that saved choice; the demo leaves results open for practice.
+In v0.3.12, the GM can set **Manual Dice Entry** to **None** (default), **Critical only**, or **All**. Turn Auto Apply off before Roll and select **Edit Result** from a result die's menu. Enter confirms, and Esc cancels.
+
+v0.3.12 also includes **Damage roll hooks (Advanced)**. The GM can select **Compatibility** to let certain `damage` hooks alter the result shown in DWB. **Default** retains DWB's usual roll flow. Compatibility can have unexpected effects with other extensions. See the usage guides for an example and the limits of this mode.
+
+**Auto Apply** is a separate personal panel checkbox: **checked (default)** applies damage when the roll lands; **unchecked** leaves results pending for review, manual rerolls, Undo or x2 before Apply. On a targeted panel, clicking **Roll** saves the choice locally for this campaign only if it differs from the saved value. Merely toggling the box does not save it. The next panel restores that saved choice; the demo leaves results open for practice.
 
 ## Screenshots
 
@@ -65,7 +69,7 @@ Native v0.3.10 candidate UI with synthetic sandbox data; v0.3.11 changes packagi
 
 ## Requirements and scope
 
-- Release documented here: **v0.3.11**. Tested on Windows with **FG Unity 5.1.15**; earlier verification records identify CoreRPG/5E rulesets dated **2026-10-06**. Earlier FG/ruleset versions are not a supported baseline.
+- Release documented here: **v0.3.12**. Tested on Windows with **Fantasy Grounds 5.1.20**; earlier verification records identify CoreRPG/5E rulesets dated **2026-10-06**. Earlier FG/ruleset versions are not a supported baseline.
 - Uses native 5E action records rather than implementing a separate 2014 or 2024 rules engine. Separate, exhaustive 2014/2024 class-feature certification is not claimed.
 - The request workflow supports **PC weapon damage and cantrips**. General levelled-spell and NPC attack interception is outside its current scope. A targetless direct cantrip Damage action follows classic FG behavior.
 - Added effects do not spend spell slots or start concentration. Handle those on the normal character sheet. Unresolved dynamic expressions are rejected rather than guessed. Re-drop conditional damage if the relevant situation changes.

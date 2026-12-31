@@ -84,6 +84,11 @@
         function onDrop(x,y,draginfo) return window.onDrop(x,y,draginfo); end
         function onWheel(notches) return window.onWheel(notches); end
       </script></genericcontrol>
+      <stringcontrol name="resultentry"><bounds>0,5,32,22</bounds><frame name="fielddark" offset="0,0,0,0" /><font>sheetlabel</font><center /><invisible /><nodrop /><script>
+        function onEnter() return window.acceptResultEdit(); end
+        function onLoseFocus() window.cancelResultEdit(); end
+        function onChar(key) if key==27 then window.cancelResultEdit(); return true; end end
+      </script></stringcontrol>
       <basicnumberc name="fixed"><bounds>4,6,24,20</bounds><invisible /><script>
         function onValueChanged() window.fixedChanged(); end
         function onDrop(x,y,draginfo) return window.onDrop(x,y,draginfo); end

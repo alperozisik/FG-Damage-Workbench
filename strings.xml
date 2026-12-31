@@ -7,6 +7,17 @@
   <string name="dwb_confirmation">Confirm hits before damage adjustment</string>
   <string name="dwb_ask">Ask GM</string>
   <string name="dwb_auto">Automatic</string>
+  <string name="dwb_roll_compat">Damage roll hooks (Advanced)</string>
+  <string name="dwb_roll_standard">Default</string>
+  <string name="dwb_roll_damage">Compatibility</string>
+  <string name="dwb_manual_dice">Manual Dice Entry</string>
+  <string name="dwb_manual_none">None</string>
+  <string name="dwb_manual_critical">Critical only</string>
+  <string name="dwb_manual_all">All</string>
+  <string name="dwb_manual_edit">Edit Result</string>
+  <string name="dwb_manual_unavailable">Manual entry is unavailable for this roll.</string>
+  <string name="dwb_manual_stale">The result changed. Reopen Edit Result to try again.</string>
+  <string name="dwb_manual_invalid">Enter a whole number between 1 and the die maximum.</string>
   <string name="dwb_autoapply">Auto Apply</string>
   <string name="dwb_autoapply_tip">Apply damage as soon as the dice land. Uncheck to review results, reroll, or use x2 before applying.</string>
   <string name="dwb_cancel_ammo_spent">Ammo already spent on the attack. Cancel keeps it spent.</string>

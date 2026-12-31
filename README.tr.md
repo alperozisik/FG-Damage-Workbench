@@ -6,9 +6,9 @@
 
 <img src="docs/assets/damage-workbench-logo.png" alt="Damage Workbench" width="128" />
 
-Bu kullanım rehberi **v0.3.11** içindir. [Değişiklik günlüğü](CHANGELOG.md).
+Bu kullanım rehberi **v0.3.12** içindir. [Değişiklik günlüğü](CHANGELOG.md).
 
-Yüklenince sohbette **Damage Workbench v0.3.11 loaded.** mesajı görünür.
+Yüklenince sohbette **Damage Workbench v0.3.12 loaded.** mesajı görünür.
 
 ![Damage Workbench v0.3.10 yüklenme duyurusu](docs/screenshots/startup-version.png)
 
@@ -51,7 +51,13 @@ Her oyuncu yalnız kendi akışı için `/dwb off` ile klasik FG'ye dönebilir; 
 | **Use Damage Workbench (this user)** | **On (varsayılan):** desteklenen sonraki aksiyonlarda DWB kullanılır. **Off:** klasik FG akışı kullanılır, onaylanmamış istekler kaldırılır; hazırlanmış veya atılmış paneller tamamlanabilir. | Her GM/oyuncunun kişisel tercihidir. O bilgisayarda bu kampanya için saklanır; değişiklik anında GM'ye iletilir. Çevrimiçi karakter sahibinin, aksi halde GM'nin tercihi kullanılır. `/dwb on` ve `/dwb off` aynı ayarı değiştirir. |
 | **Confirm hits before damage adjustment** | **Ask GM (varsayılan):** panel açılmadan GM isabeti onaylar; son değiştiriciler çözülebilir. **Automatic:** ayrı GM onayı beklemeden panel açılır; hasarı otomatik uygulamaz. | GM'nin yönettiği kampanya ayarıdır. Kampanyada saklanır ve reload sonrasında korunur. |
 
-DWB'nin kaydettiği Options girdileri yalnız bu ikisidir. **Auto Apply**, paneldeki ayrı kişisel kutudur: **işaretli (varsayılan)** zarlar durduğunda hasarı uygular; **işaretsiz** sonuçları inceleme, manuel reroll, Undo veya x2 için Apply'a kadar bekletir. Hedefli panelde **Roll** basıldığında tercih, kayıtlı değerden farklıysa o bilgisayarda bu kampanya için kaydedilir. Yalnız kutuyu değiştirmek kaydetmez. Sonraki panel kayıtlı tercihi getirir; demo sonuçları denemek için açık bırakır.
+**Manual Dice Entry**, GM'in kampanya ayarıdır. **None** (varsayılan) elle düzenlemeyi kapatır. **Critical only** kritik vuruştaki tüm sonuç zarlarını, **All** ise normal vuruşlardaki zarları da düzenlemeye açar. Roll'dan önce **Auto Apply** kutusunu kaldırın. Sonuç zarına sağ tıklayıp **Edit Result** seçin ve zarın aralığında bir tam sayı girin. **Enter** kaydeder, **Esc** iptal eder. DWB toplamı günceller ve eski ile yeni değeri GM'e ve zarı atan kişiye özel olarak bildirir. Reroll sayacı değişmez.
+
+**Damage roll hooks (Advanced)**, GM'in kampanya ayarıdır. **Default**, DWB'nin olağan zar akışını kullanır. **Compatibility** modunda FG'nin `damage` türüne bağlı iki kanca, sonuçlar gösterilmeden önce zarların bir kopyasını işleyebilir. Örneğin Improved Critical 10.2'de PC'nin normal silah zarı maksimuma ayarlıysa, kritik uzun yay hasarı `2 + 3 + 4` yerine `8 + 3 + 4` olur. Reroll sonrası hesap ham sonuçlardan yapılır. Apply, panelde kabul edilen sonucu kullanır.
+
+Compatibility açıldığında diğer eklentiler beklenmedik yan etkiler oluşturabilir. DWB bu aşamada zar değerlerini ve sabit hasarı değiştiren kancaları destekler. Bir kanca zar veya hasar grubu ekler, siler ya da sıralarını değiştirirse DWB sonucu reddedip hata gösterebilir. Her eklenti ve ayar birleşimi için uyumluluk garantisi yoktur. Önce bir test kampanyasında **Auto Apply** kapalıyken deneyip sonucu inceleyin.
+
+**Auto Apply**, paneldeki ayrı kişisel kutudur: **işaretli (varsayılan)** zarlar durduğunda hasarı uygular; **işaretsiz** sonuçları inceleme, manuel reroll, Undo veya x2 için Apply'a kadar bekletir. Hedefli panelde **Roll** basıldığında tercih, kayıtlı değerden farklıysa o bilgisayarda bu kampanya için kaydedilir. Yalnız kutuyu değiştirmek kaydetmez. Sonraki panel kayıtlı tercihi getirir; demo sonuçları denemek için açık bırakır.
 
 ## Hasar panelini aç
 

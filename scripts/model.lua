@@ -355,12 +355,12 @@ function buildRoll(p)
     if (die.nReroll or 0)>0 then die.mode="r"..die.nReroll..(die.bRerollNoLimit and "" or "#1"); end
     if isCrit then die.type = "g" .. die.type:sub(2); end
     table.insert(r.aDice, die);
-    table.insert(r.clauses, { dmgtype = dmgtype, dice = { die.type }, modifier = 0, nMin = d.nMin, bMax = d.bMax, nReroll=die.nReroll, bRerollNoLimit=die.bRerollNoLimit });
+    table.insert(r.clauses, { dmgtype = dmgtype, dice = { die.type }, modifier = 0, nMin = d.nMin, bMax = d.bMax, nReroll=die.nReroll, bRerollNoLimit=die.bRerollNoLimit, sDWBZone = z.id });
     table.insert(r.mapping, { zone = z.id, index = index, critical = isCrit });
   end
   for _, z in ipairs(p.zones) do
     r.nMod = r.nMod + z.modifier;
-    if z.modifier ~= 0 then table.insert(r.clauses, { dmgtype = typeText(z, nil, false, p.magical), dice = {}, modifier = z.modifier }); end
+    if z.modifier ~= 0 then table.insert(r.clauses, { dmgtype = typeText(z, nil, false, p.magical), dice = {}, modifier = z.modifier, sDWBZone = z.id }); end
     local best, bestIndex;
     for i, d in ipairs(z.dice) do
       if not d.criticalOnly then
@@ -430,11 +430,19 @@ end
 
 function total(p, zoneId)
   local n = 0;
-  for _, z in ipairs(p.zones) do if not zoneId or z.id == zoneId then n = n + z.modifier; end end
+  for _, z in ipairs(p.zones) do
+    if not zoneId or z.id == zoneId then n = n + resultModifier(p, z); end
+  end
   for i, m in ipairs(p.roll and p.roll.mapping or {}) do
     if not zoneId or m.zone == zoneId then local d = p.roll.aDice[i]; n = n + (d.value or d.result or 0); end
   end
   return math.max(0, n);
+end
+
+function resultModifier(p, zone)
+  local modifiers = p.roll and p.roll.compatModifiers;
+  if modifiers then return modifiers[zone.id] or 0; end
+  return zone.modifier;
 end
 
 function undo(p)
@@ -442,11 +450,30 @@ function undo(p)
   p.roll = nil; p.phase = "edit"; touch(p); return true;
 end
 
+function canEditResult(mode, p)
+  return p.phase == "results" and (mode == "all" or (mode == "critical" and p.critical == true));
+end
+
+function editResult(p, index, value)
+  local die = p.phase == "results" and p.roll and p.roll.aDice[index];
+  local kind = die and dieType(die);
+  if not kind or type(value) ~= "number" or value % 1 ~= 0 or value < 1 or value > tonumber(kind:sub(2)) then
+    return false;
+  end
+  local old = die.value or die.result;
+  if old == value then return true, old; end
+  die.manualFrom = die.manualFrom or old;
+  die.value, die.result = value, value;
+  p.roll.aDice.total = nil;
+  touch(p);
+  return true, old;
+end
+
 function reroll(p, index, value)
   if p.phase ~= "results" or not p.roll or not p.roll.aDice[index] then return false; end
   local d = p.roll.aDice[index];
   if type(value) ~= "number" or value ~= math.floor(value) or value < 1 or value > tonumber(dieType(d):sub(2)) then return false; end
-  d.result = value; d.value = value;
+  d.result = value; d.value = value; d.manualFrom = nil;
   if (p.flags and p.flags.bModMax) or d.bMax then d.value = tonumber(dieType(d):sub(2));
   elseif d.nMin then d.value = math.max(d.value, math.min(d.nMin, tonumber(dieType(d):sub(2)))); end
   d.result = d.value;

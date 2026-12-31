@@ -26,8 +26,9 @@ function refresh()
   title.setVisible(not editing); dtype.setVisible(editing); remove.setVisible(editing);
   refreshTypeChoices();
   dice.closeAll();
-  if not plan.critical or zone.side=="normal" then
-    dice.createWindow().setData(panel,zone,nil,nil,true,zone.modifier,resultMode);
+  local modifier = resultMode and DWBModel.resultModifier(plan, zone) or zone.modifier;
+  if not plan.critical or zone.side=="normal" or modifier ~= 0 then
+    dice.createWindow().setData(panel,zone,nil,nil,true,modifier,resultMode);
   end
   if resultMode then
     for i,m in ipairs(plan.roll.mapping) do

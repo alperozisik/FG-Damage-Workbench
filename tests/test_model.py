@@ -20,6 +20,24 @@ class ModelTests(unittest.TestCase):
     def run_lua(self, source):
         self.lua.execute(source)
 
+    def test_manual_die_result_respects_mode_range_and_reroll_count(self):
+        self.run_lua('''
+          local M=DWBModel; local p=M.new();
+          assert(M.importClauses(p,{{dmgtype="piercing",dice={"d8"},modifier=4}}));
+          assert(not M.canEditResult("all",p));
+          assert(M.recordResults(p,{aDice={{type="d8",result=2}}}));
+          assert(not M.canEditResult("none",p) and not M.canEditResult("critical",p));
+          assert(M.canEditResult("all",p));
+          assert(not M.editResult(p,1,9) and not M.editResult(p,1,0) and not M.editResult(p,1,2.5));
+          assert(M.editResult(p,1,8) and M.total(p)==12 and p.rerolls==0);
+          assert(p.roll.aDice[1].manualFrom==2);
+          assert(M.reroll(p,1,3) and p.rerolls==1 and p.roll.aDice[1].manualFrom==nil);
+          assert(M.undo(p) and M.setCritical(p,true));
+          assert(M.recordResults(p,{aDice={{type="d8",result=2},{type="g8",result=3}}}));
+          assert(M.canEditResult("critical",p) and not M.canEditResult("none",p));
+          assert(M.editResult(p,1,8) and M.total(p)==15);
+        ''')
+
     def test_decoded_action_retains_per_die_reroll_and_skin(self):
         self.run_lua('''
           local M=DWBModel;

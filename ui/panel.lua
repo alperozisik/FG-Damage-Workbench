@@ -267,6 +267,19 @@ function savePreset()
   local w = Interface.openWindow("dwb_save", ""); if w then w.setPlan(plan); end
 end
 
+function canEditDie()
+  return plan and not busy and DWBModel.canEditResult(OptionsManager.getOption("DWB_MANUAL_DICE"), plan);
+end
+
+function editDie(index, value)
+  if not canEditDie() then return; end
+  if plan.id == "demo" then
+    if DWBModel.editResult(plan, index, value) then refresh(); end
+    return;
+  end
+  DWB.command(plan.id, "editdie", { index = index, value = value, revision = plan.revision });
+end
+
 function requestReroll(index)
   if not plan or busy or plan.phase ~= "results" then return; end
   local w = Interface.openWindow("dwb_reroll_confirm", "");

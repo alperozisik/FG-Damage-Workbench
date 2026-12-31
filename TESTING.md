@@ -5,6 +5,28 @@ items that still require acceptance testing. Tests use a separate local sandbox.
 
 ## Current acceptance summary
 
+The v0.3.12 **Damage roll hooks (Advanced)** option was checked with the
+installed Improved Critical 10.2 Lua script and the local CoreRPG clause
+helpers in a Lua 5.1 fixture. With PC damage modifiers on and normal weapon
+dice maximized, a critical longbow roll of `2 + 3 + 4` was 9 without the
+additional hooks and 15 with them. Rerolling the critical die to 7 produced
+19 while retaining the original weapon roll of 2. A synthetic doubling hook
+verified that recalculation starts from the retained dice and that Apply
+dispatches the displayed roll without invoking the hook again. A hook that
+removed a die was rejected. The fixture substituted the FG runtime and
+health dispatch.
+
+On Fantasy Grounds 5.1.20 with 5E/CoreRPG 2026-10-06, a separate local GM
+sandbox loaded both extensions. A targeted longbow critical in Default
+mode rejected an out-of-range value, canceled the edit on Esc, recorded a
+valid d8 edit from 1 to 8, and dispatched 18 damage as shown in the panel
+and chat. The synthetic training target did not have a meaningful HP
+record for checking remaining wounds. After the input field was corrected,
+a second native run verified direct entry (2 to 7, panel total 9 to 14).
+The native harness also verified the Improved Critical 10.2 hook result
+of 15 from the original 9. All 32 automated tests passed. A connected
+player session and Improved Critical 10.4 remain unverified for v0.3.12.
+
 The v0.3.11 release changes only packaging/build validation and version metadata.
 The live runtime/UI checks and screenshots below were captured with v0.3.10.
 The release extension packages the unchanged MIT license as LICENSE.txt and all

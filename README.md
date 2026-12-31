@@ -6,9 +6,9 @@ As of **2026-11-20**, the free Forge item is approved, **ACTIVE/listed**, and v0
 
 <img src="docs/assets/damage-workbench-logo.png" alt="Damage Workbench" width="128" />
 
-This usage guide covers **v0.3.11**. [Changelog](CHANGELOG.md).
+This usage guide covers **v0.3.12**. [Changelog](CHANGELOG.md).
 
-On load, chat shows **Damage Workbench v0.3.11 loaded.**
+On load, chat shows **Damage Workbench v0.3.12 loaded.**
 
 ![Damage Workbench v0.3.10 announcement](docs/screenshots/startup-version.png)
 
@@ -52,7 +52,13 @@ An individual player can keep the classic FG workflow while everyone else uses D
 | **Use Damage Workbench (this user)** | **On (default):** use DWB for supported subsequent actions. **Off:** use classic FG actions and dismiss unconfirmed requests; prepared or rolled panels remain available. | Each GM/player controls their own preference. Saved on that computer for this campaign; changes are sent to the GM immediately. An online character owner's preference applies; otherwise the GM's applies. `/dwb on` and `/dwb off` change this same setting during play. |
 | **Confirm hits before damage adjustment** | **Ask GM (default):** GM confirms before the owner's damage panel opens, allowing late modifiers to be resolved. **Automatic:** open without separate GM confirmation; this does not automatically apply damage. | GM-controlled campaign option, saved with the campaign and retained across reloads. |
 
-These are the only two Options entries registered by DWB. **Auto Apply** is a separate personal panel checkbox: **checked (default)** applies damage when the roll lands; **unchecked** leaves results pending for review, manual rerolls, Undo or x2 before Apply. On a targeted panel, clicking **Roll** saves the choice locally for this campaign only if it differs from the saved value. Merely toggling the box does not save it. The next panel restores that saved choice; the demo leaves results open for practice.
+**Manual Dice Entry** is a GM campaign setting. **None** (default) disables manual changes. **Critical only** allows edits to any die on a critical hit. **All** also allows edits on normal hits. Turn **Auto Apply** off before rolling, then right-click a result die and select **Edit Result**. Enter a whole number within the die's range. Press **Enter** to save or **Esc** to cancel. DWB updates the total, reports the old and new values privately to the GM and roller, and leaves the reroll count unchanged.
+
+**Damage roll hooks (Advanced)** is a GM campaign setting. **Default** uses DWB's usual roll flow. **Compatibility** lets FG's `damage` post-modifier and before-result roll hooks adjust a copy of the dice before DWB shows the results. For example, with Improved Critical 10.2 set to maximize the PC's normal weapon die, a critical longbow roll of `2 + 3 + 4` becomes `8 + 3 + 4`. Rerolls recompute from the retained dice. Apply uses the accepted result.
+
+Compatibility can have unexpected side effects from other extensions. DWB supports changes to die values and fixed damage in this pass. If a hook adds, removes or reorders dice or clauses, DWB may reject the result and show an error. Support for every extension and option combination is not guaranteed. Try it in a test campaign with **Auto Apply** off to inspect the result first.
+
+**Auto Apply** is a separate personal panel checkbox: **checked (default)** applies damage when the roll lands; **unchecked** leaves results pending for review, manual rerolls, Undo or x2 before Apply. On a targeted panel, clicking **Roll** saves the choice locally for this campaign only if it differs from the saved value. Merely toggling the box does not save it. The next panel restores that saved choice; the demo leaves results open for practice.
 
 ## Open a damage panel
 

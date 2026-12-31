@@ -35,6 +35,27 @@ function execute(command)
   elseif command == "exact" then exactSuite(); return;
   elseif command == "drops" then dropSuite(); return;
   elseif command == "prefs" then preferenceSuite(); return;
+  elseif command == "manual" then
+    local p = DWBModel.new("Manual Entry QA");
+    assert(DWBModel.importClauses(p, {{dice={"d8"}, modifier=4, dmgtype="piercing"}}));
+    assert(DWBModel.setCritical(p,true));
+    assert(DWBModel.recordResults(p,{aDice={{type="d8",result=2},{type="g8",result=3}}}));
+    assert(not DWBModel.canEditResult("none",p) and DWBModel.canEditResult("critical",p));
+    assert(not DWBModel.editResult(p,1,9) and DWBModel.total(p)==9);
+    OptionsManager.setOption("DWB_MANUAL_DICE","all");
+    OptionsManager.setOption("IMCRIT_applyForPCs","Yes");
+    local source = assert(getActor("sneak attack"));
+    local transformed = DWB.compatibleDamage({
+      source=ActorManager.getCreatureNodeName(source), target=targetPath, plan=p, label=p.label, weapon=true,
+    }, p.roll);
+    assert(transformed.aDice[1].value==8 and p.roll.aDice[1].value==2,"Improved Critical did not maximize the weapon die");
+    assert(transformed.aDice[2].value==3 and transformed.sDesc:find("IMPROVED CRITICAL",1,true));
+    log("PASS native Improved Critical changes 9 to 15 and retains raw 2");
+    p.id = "demo";
+    local w = assert(Interface.openWindow("dwb_panel",""));
+    w.setPlan(p);
+    log("PASS manual policy and range. Try Edit Result on the 2.");
+    return;
   elseif command == "directcantrip" then directCantripSuite(); return;
   elseif command == "savedoff" then
     assert(not DWBPreferences.localEnabled() and CampaignRegistry.OptDWB_ENABLED=="off","Off preference lost after reload");

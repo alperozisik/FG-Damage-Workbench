@@ -22,6 +22,13 @@ function onInit()
   OptionsManager.registerOptionData({ sKey = "DWB_CONFIRM", sGroupRes = "dwb_options",
     sLabelRes = "dwb_confirmation", sType = "option_entry_cycler",
     tCustom = { labelsres = "dwb_ask|dwb_auto", values = "ask|auto", default = "ask" } });
+  OptionsManager.registerOptionData({ sKey = "DWB_ROLL_COMPAT", sGroupRes = "dwb_options",
+    sLabelRes = "dwb_roll_compat", sType = "option_entry_cycler",
+    tCustom = { labelsres = "dwb_roll_standard|dwb_roll_damage", values = "standard|damage", default = "standard" } });
+  OptionsManager.registerOptionData({ sKey = "DWB_MANUAL_DICE", sGroupRes = "dwb_options",
+    sLabelRes = "dwb_manual_dice", sType = "option_entry_cycler",
+    tCustom = { labelsres = "dwb_manual_none|dwb_manual_critical|dwb_manual_all",
+      values = "none|critical|all", default = "none" } });
   GameManager.addAction("dwbstage", { bUseModStack = false });
   GameManager.addAction("dwbreroll", { bUseModStack = false });
   ActionsManager.registerResultHandler("dwbstage", onStageResult);
@@ -449,6 +456,9 @@ function receiveCommand(msg)
     if not ok then refuse(ctx, err); return; end
     ctx.plan = data;
     ctx.autoApply=autoApply;
+    ctx.compatible = OptionsManager.isOption("DWB_ROLL_COMPAT", "damage");
+    ctx.rawRoll = nil;
+    ctx.manualResults = {};
     ctx.expected = DWBModel.buildRoll(data);
     ctx.nonce = newId(); ctx.state = "rolling";
     sendRoll(ctx, ctx.expected, false);
@@ -456,9 +466,11 @@ function receiveCommand(msg)
     if data.nonce ~= ctx.nonce then return; end
     ctx.nonce = nil;
     local ok, err;local reroll=ctx.state=="rerolling";
+    local previous, previousCount = ctx.plan.roll, ctx.plan.rerolls;
     if ctx.state == "rolling" then
       ok, err = DWBModel.recordResults(ctx.plan, data);
     else
+      if ctx.compatible then ctx.plan.roll = DWBModel.copy(ctx.rawRoll); end
       local want = ctx.plan.roll.aDice[ctx.rerollIndex];
       local accepted;accepted,err=DWBModel.resolveDice({want},data.aDice or {});
       local d=accepted and accepted[1];
@@ -468,9 +480,33 @@ function receiveCommand(msg)
           want[key]=DWBModel.copy(d[key]);
         end
       end
-      if ok then ctx.plan.turnRerolls = DWBFeatures.countReroll(ctx); end
     end
-    if not ok then ctx.state = "edit"; ctx.plan.phase = "edit"; tell(err or "Invalid dice result; damage was not applied");
+    if ok and ctx.compatible then
+      local raw = DWBModel.copy(ctx.plan.roll);
+      local success, result = pcall(compatibleDamage, ctx, raw);
+      if success then
+        ctx.rawRoll = raw;
+        ctx.plan.roll = result;
+        if reroll then
+          ctx.manualResults[ctx.rerollIndex] = nil;
+          for index, value in pairs(ctx.manualResults) do DWBModel.editResult(ctx.plan, index, value); end
+        end
+      else
+        ok = false;
+        err = "Damage hook failed: " .. tostring(result);
+      end
+    end
+    if ok and reroll then ctx.plan.turnRerolls = DWBFeatures.countReroll(ctx); end
+    if not ok then
+      if reroll and ctx.compatible then
+        ctx.state = "results";
+        ctx.plan.roll, ctx.plan.rerolls = previous, previousCount;
+      else
+        ctx.state = "edit";
+        ctx.plan.phase, ctx.plan.roll = "edit", nil;
+      end
+      refuse(ctx, err or "Invalid dice result; damage was not applied");
+      return;
     else
       ctx.state = "results";
       if not reroll and ctx.autoApply then
@@ -485,6 +521,25 @@ function receiveCommand(msg)
     if DWBModel.undo(ctx.plan) then ctx.state = "edit"; sendView(ctx); end
   elseif op == "double" and ctx.state == "results" and type(data.enabled)=="boolean" then
     ctx.plan.doubleDamage=data.enabled; sendView(ctx);
+  elseif op == "editdie" and ctx.state == "results" then
+    local p = ctx.plan;
+    if not DWBModel.canEditResult(OptionsManager.getOption("DWB_MANUAL_DICE"), p) then
+      refuse(ctx, Interface.getString("dwb_manual_unavailable")); return;
+    end
+    if data.revision ~= p.revision or type(data.index) ~= "number" or data.index % 1 ~= 0 then
+      refuse(ctx, Interface.getString("dwb_manual_stale")); return;
+    end
+    local ok, old = DWBModel.editResult(p, data.index, data.value);
+    if not ok then refuse(ctx, Interface.getString("dwb_manual_invalid")); return; end
+    if old ~= data.value then
+      if ctx.compatible then ctx.manualResults[data.index] = data.value; end
+      local text = string.format("%s / %s: %s %d → %d (Manual Entry)",
+        ctx.publicName or "", ctx.label, DWBModel.dieType(p.roll.aDice[data.index]), old, data.value);
+      local message = { text = text, font = "systemfont", icon = "action_damage", secret = true };
+      Comm.deliverChatMessage(message, "");
+      if ctx.owner ~= "" then message = DWBModel.copy(message); message.secret = false; Comm.deliverChatMessage(message, ctx.owner); end
+    end
+    sendView(ctx);
   elseif op == "reroll" and ctx.state == "results" then
     local i = tonumber(data.index);
     local die = i and ctx.plan.roll.aDice[i];
@@ -558,6 +613,61 @@ function resolveWithResultVisibility(ctx,source,target,roll)
   if not ok then error(err);end
 end
 
+-- Run only the opt-in roll hooks. Dispatching a normal damage action here
+-- would run its result handler and apply HP changes before confirmation.
+function compatibleDamage(ctx, raw)
+  local source = ActorManager.resolveActor(ctx.source);
+  local target = ActorManager.resolveActor(ctx.target);
+  if not source or not target then error("Damage actor is missing", 0); end
+  if (ctx.itemPath or "") ~= "" then source.itemPath = ctx.itemPath; end
+  local r = DWBModel.copy(raw);
+  describeDamage(ctx, r);
+  if r.bModMax then r.sDesc = r.sDesc .. " [MAX]"; end
+  for i, die in ipairs(r.aDice) do die.nDWBIndex = i; end
+  for i, clause in ipairs(r.clauses) do
+    clause.nDWBIndex = i;
+    clause.bCritical = ("," .. clause.dmgtype .. ","):find(",critical,", 1, true) ~= nil;
+  end
+  GameManager.callMultiKeyFunction("onActionPostModRoll", "damage", source, target, r);
+  ActionCore.encodeRollClauses(r);
+  GameManager.callMultiKeyFunction("onActionPreOnRoll", "damage", source, r);
+  ActionCore.decodeRollClauses(r);
+  local function isInteger(n)
+    return type(n) == "number" and n % 1 == 0;
+  end
+  -- The panel needs an unambiguous mapping from the displayed dice to the
+  -- original throw. Refuse changes that cannot be represented or rerolled.
+  if #r.aDice ~= #raw.aDice or #r.clauses ~= #raw.clauses then
+    error("Hook added or removed dice or damage clauses", 0);
+  end
+  for i, die in ipairs(r.aDice) do
+    local value = die.value or die.result;
+    if die.nDWBIndex ~= i or DWBModel.dieType(die) ~= DWBModel.dieType(raw.aDice[i]) or
+        not isInteger(value) or value < 0 then
+      error("Hook returned an unsupported die result", 0);
+    end
+    die.result, die.value, die.nDWBIndex = value, value, nil;
+  end
+  local mod = 0;
+  r.compatModifiers = {};
+  for i, clause in ipairs(r.clauses) do
+    local original = raw.clauses[i];
+    if clause.nDWBIndex ~= i or clause.dmgtype ~= original.dmgtype or
+        #(clause.dice or {}) ~= #original.dice or (clause.dice or {})[1] ~= original.dice[1] or
+        not isInteger(clause.modifier) then
+      error("Hook returned an unsupported damage clause", 0);
+    end
+    clause.nDWBIndex = nil;
+    mod = mod + clause.modifier;
+    local zoneId = original.sDWBZone;
+    r.compatModifiers[zoneId] = (r.compatModifiers[zoneId] or 0) + clause.modifier;
+  end
+  if mod ~= r.nMod then error("Hook returned inconsistent damage modifiers", 0); end
+  r.aDice.total = nil;
+  r.bDWBCompatible = true;
+  return r;
+end
+
 function auditUndo(ctx)
   local parts={}; local p=ctx.plan;
   for _,z in ipairs(p.zones) do
@@ -566,10 +676,11 @@ function auditUndo(ctx)
       if m.zone==z.id then
         local d=p.roll.aDice[i];
         local mode=(d.nReroll or 0)>0 and ("r"..d.nReroll..(d.bRerollNoLimit and "" or "#1")) or "";
-        table.insert(dice,DWBModel.dieType(d)..mode.."="..tostring(d.value or d.result));
+        table.insert(dice,DWBModel.dieType(d)..mode.."="..tostring(d.value or d.result)..(d.manualFrom and " (manual)" or ""));
       end
     end
-    if z.modifier~=0 then table.insert(dice,string.format("%+d",z.modifier)); end
+    local modifier = DWBModel.resultModifier(p, z);
+    if modifier~=0 then table.insert(dice,string.format("%+d",modifier)); end
     table.insert(parts,z.dtype.." ("..z.side.."): "..table.concat(dice,", "));
   end
   local text=(ctx.owner~="" and ctx.owner or "GM").." — "..(ctx.publicName or "").." / "..ctx.label..": UNDONE\n"..table.concat(parts,"; ").."\nTotal: "..DWBModel.total(p)..(p.doubleDamage and " (x2 enabled)" or "")..". No damage applied.";
@@ -629,6 +740,17 @@ function onStageResult(_, _, r)
   command(r.sDWBId, "landed", { nonce = r.sDWBNonce, aDice = r.aDice });
 end
 
+function describeDamage(ctx, r)
+  r.sType = "damage"; r.sDesc = "[DAMAGE" .. (ctx.range and " (" .. ctx.range .. ")" or "") .. "] " .. ctx.label;
+  if ctx.plan.critical then r.sDesc = r.sDesc .. " [CRITICAL]"; end
+  if r.bModHalf then r.sDesc = r.sDesc .. " [HALF]"; end
+  if r.bModDouble then r.sDesc = r.sDesc .. " [DOUBLE]"; end
+  r.bCritical = ctx.plan.critical; r.bWeapon = ctx.weapon; r.bSpell = ctx.cantrip;
+  r.sLabel=ctx.prepared and ctx.prepared.sLabel or ctx.label;
+  if ctx.weapon then r.weaponPath=ctx.actionPath; end
+  r.sRange = ctx.range;
+end
+
 function apply(ctx)
   local ok, err = checkExpirations(ctx);
   if ok then ok, err = DWBFeatures.validateClaims(ctx, ctx.plan); end
@@ -642,15 +764,11 @@ function apply(ctx)
   -- Mark before dispatch; repeated clicks/OOB delivery cannot apply twice.
   ctx.state = "applying";
   local r = DWBModel.copy(ctx.plan.roll);
-  r.bModDouble=r.bModDouble or ctx.plan.doubleDamage==true;
-  r.sType = "damage"; r.sDesc = "[DAMAGE" .. (ctx.range and " (" .. ctx.range .. ")" or "") .. "] " .. ctx.label;
-  if ctx.plan.critical then r.sDesc = r.sDesc .. " [CRITICAL]"; end
-  if r.bModHalf then r.sDesc = r.sDesc .. " [HALF]"; end
-  if r.bModDouble then r.sDesc = r.sDesc .. " [DOUBLE]"; end
-  r.bCritical = ctx.plan.critical; r.bWeapon = ctx.weapon; r.bSpell = ctx.cantrip;
-  r.sLabel=ctx.prepared and ctx.prepared.sLabel or ctx.label;
-  if ctx.weapon then r.weaponPath=ctx.actionPath; end
-  r.sRange = ctx.range; r.nTotal = DWBModel.total(ctx.plan);
+  local addDouble = ctx.plan.doubleDamage and not r.bModDouble;
+  r.bModDouble = r.bModDouble or ctx.plan.doubleDamage==true;
+  if not r.bDWBCompatible then describeDamage(ctx, r);
+  elseif addDouble then r.sDesc = r.sDesc .. " [DOUBLE]"; end
+  r.nTotal = DWBModel.total(ctx.plan);
   r.mapping = nil; r.sDWBCommitted = ctx.id;
   -- These values have already been accepted (including explicit rerolls/min/max).
   -- Do not run a second post-roll transformation after displaying the results.
@@ -658,7 +776,8 @@ function apply(ctx)
     die.result = die.value or die.result; die.value = die.result;
     die.dropped = nil;
   end
-  for _, c in ipairs(r.clauses) do c.nTotal = nil; end
+  for _, c in ipairs(r.clauses) do c.nTotal = nil; c.sDWBZone = nil; end
+  r.compatModifiers = nil;
   ActionCore.encodeRollClauses(r);
   ActionCore.decodeRollClauses(r);
   ActionCore.encodeDamageTypesDisplay(r);

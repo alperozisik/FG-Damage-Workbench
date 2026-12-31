@@ -5,6 +5,14 @@ This log starts with v0.3.5; earlier releases remain in GitHub Releases.
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-31
+
+### Added
+
+- Added the GM's **Manual Dice Entry** setting with **None** (default), **Critical only**, and **All**. Review pending damage with **Auto Apply** off and choose **Edit Result** on a result die to enter a value.
+
+- Added the GM's **Damage roll hooks (Advanced)** option. **Compatibility** lets selected native damage hooks transform the roll before DWB presents results. **Default** keeps the standard DWB flow.
+
 ### Changed
 
 - Recorded the published support forum and Forge item 3793 publication: approved build #1 on Live and ACTIVE/listed, verified by the coordinator on 2026-11-20. Independent Updater download testing remains outstanding. Documentation only; no binary or tag change.
@@ -95,7 +103,7 @@ This log starts with v0.3.5; earlier releases remain in GitHub Releases.
 - The source archive includes the changelog and current illustrated usage guides.
 - Package builds check that the load-message version matches extension metadata.
 
-[Unreleased]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.11...HEAD
+[Unreleased]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.12...HEAD
 [0.3.5]: https://github.com/alperozisik/FG-Damage-Workbench/releases/tag/v0.3.5
 
 [0.3.6]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.5...v0.3.6
@@ -108,4 +116,5 @@ This log starts with v0.3.5; earlier releases remain in GitHub Releases.
 
 [0.3.10]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.9...v0.3.10
 
+[0.3.12]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.11...v0.3.12
 [0.3.11]: https://github.com/alperozisik/FG-Damage-Workbench/compare/v0.3.10...v0.3.11

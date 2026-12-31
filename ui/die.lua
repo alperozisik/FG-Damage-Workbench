@@ -18,7 +18,10 @@ function setData(w, z, d, i, isFixed, value, isResult)
     fixed.setReadOnly(result or panel.getPlan().phase ~= "edit");
   else
     fixed.setVisible(false); face.setVisible(true);
-    if not result and panel.getPlan().phase == "edit" then registerDieMenu(); end
+    if not result and panel.getPlan().phase == "edit" then registerDieMenu();
+    elseif result and panel.canEditDie() then
+      face.registerMenuItem(Interface.getString("dwb_manual_edit"), "edit", 6);
+    end
     local s = DWBModel.dieType(d);
     local isCrit = result and (d.type or ""):match("^g") ~= nil;
     local auto=(d.nReroll or 0)>0;
@@ -30,6 +33,9 @@ function setData(w, z, d, i, isFixed, value, isResult)
     if result and d.rolls then
       local values={};for _,attempt in ipairs(d.rolls) do table.insert(values,tostring(attempt.value or attempt.result)..(attempt.dropped and " (discarded)" or ""));end
       face.setTooltipText(s.." — "..table.concat(values," → ").." — double-click to reroll");
+    end
+    if result and d.manualFrom then
+      face.setTooltipText(s .. " — Manual Entry: " .. d.manualFrom .. " → " .. (d.value or d.result));
     end
     if widget and (d.iconcolor or d.dicebodycolor) and not isCrit then widget.setColor(d.iconcolor or d.dicebodycolor); end
     if d.backcolor then face.setBackColor(d.backcolor); end
@@ -92,6 +98,7 @@ function release(button)
 end
 
 function menuSelection(selection,sub,leaf)
+  if result and selection==6 and panel.canEditDie() then beginResultEdit(); return; end
   if not panel or result or fixedValue or panel.getPlan().phase ~= "edit" then return; end
   panel.cancelDelete();
   if selection==6 then panel.removeDice(zone.id,index);
@@ -100,6 +107,29 @@ function menuSelection(selection,sub,leaf)
     local threshold=sub==8 and 0 or (sides<=8 and 8-sub or leaf and (7-sub)*7+9-leaf);
     if threshold then panel.setAutoReroll(zone.id,index,threshold); end
   end
+end
+
+function beginResultEdit()
+  resultentry.setValue("");
+  resultentry.setVisible(true);
+  resultentry.setFocus();
+end
+
+function cancelResultEdit()
+  resultentry.setVisible(false);
+end
+
+function acceptResultEdit()
+  local text = resultentry.getValue();
+  local value = text:match("^%d+$") and tonumber(text);
+  local maximum = tonumber(DWBModel.dieType(die):sub(2));
+  if not value or value < 1 or value > maximum then
+    DWB.tell(Interface.getString("dwb_manual_invalid"));
+    return true;
+  end
+  cancelResultEdit();
+  panel.editDie(index, value);
+  return true;
 end
 
 -- Retained for native harness/backward compatibility.
